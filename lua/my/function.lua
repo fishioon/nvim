@@ -13,7 +13,7 @@ end
 
 -- Tabpage with lazygit
 Config.open_lazygit = function()
-  vim.cmd('tabedit')
+  vim.cmd('-tabedit')
   vim.cmd('setlocal nonumber signcolumn=no')
 
   -- Unset vim environment variables to be able to call `vim` without errors
