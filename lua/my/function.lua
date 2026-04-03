@@ -79,3 +79,8 @@ Config.term_exec = function()
   vim.api.nvim_paste(text, true, -1)
   vim.api.nvim_input('<CR>')
 end
+
+Config.buffer_exec = function()
+  local text = require('my.cmd').cmd()
+  vim.cmd('r !' .. text)
+end
