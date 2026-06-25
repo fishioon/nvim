@@ -1,6 +1,6 @@
 vim.pack.add({
   { src = 'https://github.com/nvim-mini/mini.nvim' },
-  { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main' },
+  -- { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main' },
 })
 
 vim.schedule(function()
@@ -44,11 +44,11 @@ vim.schedule(function()
   vim.lsp.config('yamls', { cmd = { 'yaml-language-server', '--stdio' }, filetypes = { 'yaml' } })
   vim.lsp.enable({ 'luals', 'gopls', 'tsls', 'jsonls', 'copilot' })
 
-  require('nvim-treesitter').install { 'go', 'markdown', 'markdown_inline', 'javascript', 'typescript', 'json', 'yaml', 'lua' }
-  require('nvim-treesitter').setup({
-    ensure_installed = { 'lua', 'go', 'javascript', 'typescript', 'json', 'yaml', 'markdown', 'markdown_inline' },
-    highlight = { enable = true },
-  })
+  -- require('nvim-treesitter').install { 'go', 'markdown', 'markdown_inline', 'javascript', 'typescript', 'json', 'yaml', 'lua' }
+  -- require('nvim-treesitter').setup({
+  --   ensure_installed = { 'lua', 'go', 'javascript', 'typescript', 'json', 'yaml', 'markdown', 'markdown_inline' },
+  --   highlight = { enable = true },
+  -- })
 end)
 
 vim.api.nvim_create_autocmd('LspAttach', {
