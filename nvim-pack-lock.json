@@ -3,11 +3,6 @@
     "mini.nvim": {
       "rev": "59f09943573c5348ca6c88393fa09ce3b66a7818",
       "src": "https://github.com/nvim-mini/mini.nvim"
-    },
-    "nvim-treesitter": {
-      "rev": "875515255192864c33981c3ed66ad94e561b904a",
-      "src": "https://github.com/nvim-treesitter/nvim-treesitter",
-      "version": "'main'"
     }
   }
 }
