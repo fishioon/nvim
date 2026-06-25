@@ -31,7 +31,6 @@ vim.keymap.set('i', '<D-s>', '<Esc><Cmd>silent! update<CR>')
 vim.keymap.set('t', '<D-s>', '<C-\\><C-N>')
 
 
-vim.keymap.set({'n', 't'}, '<D-l>', function() Config.term_open(true, 'codex', 'vsplit') end)
 
 -- nmap_leader('db', function() Snacks.bufdelete() end, "Delete buffer")
 nmap_leader('d', '<cmd>Gcd<cr>', "Change directory to git root")
@@ -84,9 +83,12 @@ nmap_leader('ek', edit_config_file('keymap.lua'), 'neovim config')
 nmap_leader('es', '<Cmd>lua MiniSessions.select()<CR>', 'Sessions')
 nmap_leader('eq', '<Cmd>lua Config.toggle_quickfix()<CR>', 'Quickfix')
 vim.keymap.set({ 'n', 't' }, '<c-.>', function() Config.term_open(true) end, { desc = 'Toggle terminal' })
-nmap_leader('cc', function() Config.term_open(true, 'claude', 'vsplit') end, 'Toggle claude')
-nmap_leader('cx', function() Config.term_open(true, 'codex', 'vsplit') end, 'Toggle codex')
+nmap_leader('cc', function() Config.term_open(true, 'claude --dangerously-skip-permissions', 'vsplit') end, 'Toggle claude')
+nmap_leader('cx', function() Config.term_open(true, 'codex --dangerously-bypass-approvals-and-sandbox', 'vsplit') end, 'Toggle codex')
+vim.keymap.set({'n', 't'}, '<D-l>', function() Config.term_open(true, 'codex --dangerously-bypass-approvals-and-sandbox', 'vsplit') end)
+
 nmap_leader('ss', function() Config.term_exec() end, 'Toggle terminal command')
+nmap_leader('sb', function() Config.buffer_exec() end, 'Toggle terminal command')
 
 -- f is for 'fuzzy find'
 nmap_leader(' ', '<Cmd>Pick smart_files<CR>', 'Smart Files')
