@@ -10,7 +10,7 @@ vim.schedule(function()
   require('mini.surround').setup()
   require('mini.pairs').setup()
   require('mini.icons').setup()
-  require('mini.statusline').setup()
+  -- require('mini.statusline').setup()
 
   require('mini.pick').setup()
   require('mini.extra').setup()
@@ -38,11 +38,10 @@ vim.schedule(function()
   vim.lsp.config('*', {
     root_markers = { '.git' },
   })
-  vim.lsp.config('jsonls', { cmd = { 'vscode-json-language-server', '--stdio' }, filetypes = { 'json' } })
-  vim.lsp.config('tsls',
-    { cmd = { 'typescript-language-server', '--stdio' }, filetypes = { 'javascript', 'typescript' } })
-  vim.lsp.config('yamls', { cmd = { 'yaml-language-server', '--stdio' }, filetypes = { 'yaml' } })
-  vim.lsp.enable({ 'luals', 'gopls', 'tsls', 'jsonls', 'copilot' })
+  -- vim.lsp.config('jsonls', { cmd = { 'vscode-json-language-server', '--stdio' }, filetypes = { 'json' } })
+  -- vim.lsp.config('tsls', { cmd = { 'typescript-language-server', '--stdio' }, filetypes = { 'javascript', 'typescript' } })
+  -- vim.lsp.config('yamls', { cmd = { 'yaml-language-server', '--stdio' }, filetypes = { 'yaml' } })
+  -- vim.lsp.enable({ 'luals', 'gopls', 'tsls', 'jsonls', 'copilot' })
 
   -- require('nvim-treesitter').install { 'go', 'markdown', 'markdown_inline', 'javascript', 'typescript', 'json', 'yaml', 'lua' }
   -- require('nvim-treesitter').setup({
@@ -51,44 +50,44 @@ vim.schedule(function()
   -- })
 end)
 
-vim.api.nvim_create_autocmd('LspAttach', {
-  group = vim.api.nvim_create_augroup('my.lsp', {}),
-  callback = function(args)
-    local bufnr = args.buf
-    local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
-    if client:supports_method('textDocument/completion') then
-      vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
-    end
-
-    if client:supports_method(vim.lsp.protocol.Methods.textDocument_inlineCompletion, bufnr) then
-      vim.lsp.inline_completion.enable(true, { bufnr = bufnr })
-      vim.keymap.set(
-        'i',
-        '<tab>',
-        vim.lsp.inline_completion.get,
-        { desc = 'LSP: accept inline completion', buffer = bufnr }
-      )
-      vim.keymap.set(
-        'i',
-        '<C-l>',
-        vim.lsp.inline_completion.select,
-        { desc = 'LSP: switch inline completion', buffer = bufnr }
-      )
-    end
-    -- Auto-format ("lint") on save.
-    -- Usually not needed if server supports "textDocument/willSaveWaitUntil".
-    -- if not client:supports_method('textDocument/willSaveWaitUntil')
-    --     and client:supports_method('textDocument/formatting') then
-    --   vim.api.nvim_create_autocmd('BufWritePre', {
-    --     group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
-    --     buffer = args.buf,
-    --     callback = function()
-    --       vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
-    --     end,
-    --   })
-    -- end
-  end,
-})
+-- vim.api.nvim_create_autocmd('LspAttach', {
+--   group = vim.api.nvim_create_augroup('my.lsp', {}),
+--   callback = function(args)
+--     local bufnr = args.buf
+--     local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
+--     if client:supports_method('textDocument/completion') then
+--       vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+--     end
+--
+--     if client:supports_method(vim.lsp.protocol.Methods.textDocument_inlineCompletion, bufnr) then
+--       vim.lsp.inline_completion.enable(true, { bufnr = bufnr })
+--       vim.keymap.set(
+--         'i',
+--         '<tab>',
+--         vim.lsp.inline_completion.get,
+--         { desc = 'LSP: accept inline completion', buffer = bufnr }
+--       )
+--       vim.keymap.set(
+--         'i',
+--         '<C-l>',
+--         vim.lsp.inline_completion.select,
+--         { desc = 'LSP: switch inline completion', buffer = bufnr }
+--       )
+--     end
+--     -- Auto-format ("lint") on save.
+--     -- Usually not needed if server supports "textDocument/willSaveWaitUntil".
+--     -- if not client:supports_method('textDocument/willSaveWaitUntil')
+--     --     and client:supports_method('textDocument/formatting') then
+--     --   vim.api.nvim_create_autocmd('BufWritePre', {
+--     --     group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
+--     --     buffer = args.buf,
+--     --     callback = function()
+--     --       vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
+--     --     end,
+--     --   })
+--     -- end
+--   end,
+-- })
 
 vim.api.nvim_create_user_command('Gcd', 'silent tcd %:h | silent tcd `git root` | pwd', {})
 vim.api.nvim_create_user_command('CopyName', ':let @+ = expand("%:p")', {})
@@ -113,10 +112,10 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = { 'markdown', 'lua', 'go', 'json' },
-  callback = function() vim.treesitter.start() end,
-})
+-- vim.api.nvim_create_autocmd('FileType', {
+--   pattern = { 'markdown', 'lua', 'go', 'json' },
+--   callback = function() vim.treesitter.start() end,
+-- })
 
 vim.api.nvim_create_autocmd({ 'TabNew' }, {
   pattern = "*",

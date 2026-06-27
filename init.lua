@@ -19,7 +19,7 @@ vim.o.tabstop                 = 4
 vim.o.cmdheight               = 1
 vim.o.autocomplete            = false
 vim.o.completeopt             = 'menu,menuone,noinsert,fuzzy,popup'
-vim.o.acl                     = 300
+vim.o.autocompletedelay       = 300
 
 require('my.function')
 require('my.plugin')
