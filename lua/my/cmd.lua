@@ -1,10 +1,8 @@
-local M = {}
-
 local curl_command = 'curl -s -S {input}'
 local local_env = {}
 
 local function get_env(name, default_var)
-  return local_env[name] or vim.env[name] or os.getenv(name) or default_var
+  return local_env[name] or vim.env[name] or default_var
 end
 
 local function get_code_blocks()
@@ -19,39 +17,18 @@ local function get_code_blocks()
   return kind, lines
 end
 
-local function startswith_oneof(str, arr)
-  for _, prefix in ipairs(arr) do
-    if vim.startswith(str, prefix) then
-      return true
-    end
-  end
-  return false
-end
-
-local function check_request_line(line)
-  return startswith_oneof(line, { "POST ", "GET ", "PUT ", "DELETE " })
-end
-
 local function trim_quotes(str)
-    local first_char = str:sub(1, 1)
-    local last_char = str:sub(-1)
-    if (first_char == "'" and last_char == "'") or (first_char == '"' and last_char == '"') then
-        return str:sub(2, -2)
-    end
-    return str
+  local first_char = str:sub(1, 1)
+  local last_char = str:sub(-1)
+  if (first_char == "'" and last_char == "'") or (first_char == '"' and last_char == '"') then
+    return str:sub(2, -2)
+  end
+  return str
 end
 
 local function handle_export(line)
-  if vim.startswith(line, '@') then
-    local equalsPos = string.find(line, '=')
-    if equalsPos then
-      local key = string.sub(line, 1, equalsPos - 1)
-      local val = trim_quotes(string.sub(line, equalsPos + 1))
-      if key then
-        local_env[key] = val
-      end
-    end
-  end
+  local key, value = line:match('^@([^=]+)=(.*)$')
+  if key then local_env[key] = trim_quotes(value) end
   return line
 end
 
@@ -68,10 +45,8 @@ local function envsubst(str)
 end
 
 local function parse_host(host)
-  local hostname, port = host:gsub("^%s*(.-)%s*$", "%1"):match("([^:]+):?(%d*)")
-  if port == "" then
-    port = "80"
-  end
+  local hostname, port = vim.trim(host):match('([^:]+):?(%d*)')
+  if port == '' then port = '80' end
   return hostname, port
 end
 
@@ -86,8 +61,9 @@ local function har2curl(lines)
   for i = 1, #lines do
     local line = lines[i]
     if method == '' then
-      if check_request_line(line) then
-        method, path = line:match("(%S+)%s+(%S+)")
+      local request_method, request_path = line:match('^(%u+)%s+(%S+)')
+      if request_method then
+        method, path = request_method, request_path
         url = path:sub(1, 1) == '/' and '' or path
       end
     else
@@ -121,89 +97,59 @@ local function har2curl(lines)
     url = url .. path
   end
   if method == '' or url == '' then
-    error("invalid http request")
+    error('invalid http request')
   end
 
   local curl_input = '-X ' .. method .. headers .. " '" .. url .. "'"
-  if body ~= "" then
+  if body ~= '' then
     curl_input = curl_input .. " -d '" .. body .. "'"
   end
-  curl_input = string.gsub(curl_input, "%%", "%%%%")
+  curl_input = curl_input:gsub('%%', '%%%%')
 
-  return string.gsub(get_env('curl', curl_command), "{input}", curl_input)
+  return get_env('curl', curl_command):gsub('{input}', curl_input)
 end
 
-local function getGOPkg()
-  local file = io.open("go.mod", "r")
+local function get_go_pkg()
+  local file = io.open('go.mod', 'r')
   if file then
-    local content = file:read("*all")
+    local content = file:read('*all')
     file:close()
-    local module = string.match(content, "module%s+(%S+)")
+    local module = content:match('module%s+(%S+)')
     if module then
-      local pkg = string.sub(vim.api.nvim_buf_get_name(0), #vim.loop.cwd() + 1)
-      local sub = string.match(pkg, "(.-)/[^/]*$")
+      local pkg = vim.api.nvim_buf_get_name(0):sub(#vim.uv.cwd() + 1)
+      local sub = pkg:match('(.-)/[^/]*$')
       return module .. sub
     end
   end
-  return ""
+  return ''
 end
 
-local function handleEnv(lines)
-  for i = 1, #lines do
-    lines[i] = handle_export(envsubst(lines[i]))
+local function handle_env(lines)
+  for i, line in ipairs(lines) do
+    lines[i] = handle_export(envsubst(line))
   end
   return lines
 end
 
-local function read_file_lines(file_path)
-  local lines = {}
-  local file = io.open(file_path, "r")
-
-  if not file then
-    return nil
-  end
+local function load_workspace_env()
+  local file = io.open('.env', 'r')
+  if not file then return end
 
   for line in file:lines() do
-    table.insert(lines, line)
+    local key, value = line:match('^export%s+([^=]+)=(.*)$')
+    if not key then key, value = line:match('^([^=]+)=(.*)$') end
+    if key then vim.env[key] = trim_quotes(value) end
   end
-
   file:close()
-  return lines
 end
 
-local function loadEnvLines(lines, env)
-  for i = 1, #lines do
-    local line = lines[i]
-    local equalsPos = string.find(line, '=')
-    if equalsPos then
-      local startPos = 1
-      if vim.startswith(line, 'export ') then
-        startPos = 8
-      end
-      local key = string.sub(line, startPos, equalsPos - 1)
-      local val = trim_quotes(string.sub(line, equalsPos + 1))
-      if key then
-        env[key] = val
-      end
-    end
-  end
-  return env
-end
-
-local function loadWorkspaceEnv()
-  local lines = read_file_lines('.env')
-  if lines then
-    loadEnvLines(lines, vim.env)
-  end
-end
-
-function M.cmd()
-  loadWorkspaceEnv()
+local function command_under_cursor()
+  load_workspace_env()
   local line = vim.api.nvim_get_current_line()
   if vim.bo.filetype == 'markdown' then
     local kind, lines = get_code_blocks()
     if kind and #kind > 0 and lines then
-      lines = handleEnv(lines)
+      lines = handle_env(lines)
       if kind == 'http' then
         return har2curl(lines)
       elseif kind == 'sh' then
@@ -211,15 +157,12 @@ function M.cmd()
       end
     end
   elseif vim.bo.filetype == 'go' then
-    local funcName = string.match(line, "^func%s+Test([%w_]+)%(%w+%s*%*?%w+%.?%w*%)%s*%{")
-    if funcName then
-      return "go test -timeout 30s -run '^Test" .. funcName .. "$' " .. getGOPkg()
+    local func_name = line:match('^func%s+Test([%w_]+)%(%w+%s*%*?%w+%.?%w*%)%s*%{')
+    if func_name then
+      return "go test -timeout 30s -run '^Test" .. func_name .. "$' " .. get_go_pkg()
     end
   end
   return handle_export(envsubst(line))
 end
 
-function M.setup()
-end
-
-return M
+return command_under_cursor
