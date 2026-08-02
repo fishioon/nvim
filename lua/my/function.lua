@@ -1,18 +1,5 @@
 local M = {}
 
--- Create listed scratch buffer and focus on it
-function M.new_scratch_buffer()
-  vim.api.nvim_win_set_buf(0, vim.api.nvim_create_buf(true, true))
-end
-
--- Execute current line with `lua`
-function M.execute_lua_line()
-  local line = 'lua ' .. vim.api.nvim_get_current_line()
-  vim.cmd(line)
-  print(line)
-  vim.api.nvim_input('<Down>')
-end
-
 -- Tabpage with lazygit
 function M.open_lazygit()
   vim.cmd.tabnew()
@@ -33,15 +20,11 @@ end
 
 -- Toggle quickfix window
 function M.toggle_quickfix()
-  local cur_tabnr = vim.fn.tabpagenr()
-  for _, wininfo in ipairs(vim.fn.getwininfo()) do
-    if wininfo.quickfix == 1 and wininfo.tabnr == cur_tabnr then return vim.cmd('cclose') end
-  end
-  vim.cmd('copen')
+  local is_open = vim.fn.getqflist({ winid = 0 }).winid ~= 0
+  vim.cmd(is_open and 'cclose' or 'copen')
 end
 
-function M.term_open(toggle, cmd, split)
-  split = split or 'vsplit'
+function M.term_open(toggle, cmd)
   cmd = cmd or os.getenv('SHELL')
   local prefix = 'term://' .. vim.fn.fnamemodify(vim.fn.getcwd(), ':~')
   local suffix = ':' .. cmd
@@ -63,13 +46,13 @@ function M.term_open(toggle, cmd, split)
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     local name = vim.api.nvim_buf_get_name(buf)
     if vim.startswith(name, prefix) and vim.endswith(name, ':' .. cmd) then
-      vim.cmd(split .. ' #' .. buf)
+      vim.cmd('vsplit #' .. buf)
       vim.cmd('startinsert')
       return
     end
   end
 
-  vim.cmd(split .. '| terminal ' .. cmd)
+  vim.cmd('vsplit | terminal ' .. cmd)
   vim.cmd('startinsert')
 end
 

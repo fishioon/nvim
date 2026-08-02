@@ -13,7 +13,6 @@ vim.o.signcolumn              = 'number'
 vim.o.ignorecase              = true
 vim.o.smartcase               = true
 vim.o.laststatus              = 3
-vim.o.tabstop                 = 4
 vim.o.completeopt             = 'menu,menuone,noinsert,fuzzy,popup'
 
 require('my.plugin')
