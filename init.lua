@@ -13,9 +13,17 @@ vim.o.signcolumn              = 'number'
 vim.o.ignorecase              = true
 vim.o.smartcase               = true
 vim.o.laststatus              = 3
-vim.o.completeopt             = 'menu,menuone,noinsert,fuzzy,popup'
+vim.o.completeopt             = 'menuone,noinsert,fuzzy,popup'
 
 require('my.plugin')
 require('my.keymap')
+
+vim.lsp.config('gopls', {
+  cmd = { 'gopls' },
+  filetypes = { 'go', 'gomod', 'gowork' },
+  root_markers = { 'go.work', 'go.mod', '.git' },
+})
+
+vim.lsp.enable('gopls')
 
 require('vim._core.ui2').enable()

@@ -1,23 +1,5 @@
 local M = {}
 
--- Tabpage with lazygit
-function M.open_lazygit()
-  vim.cmd.tabnew()
-  vim.cmd('setlocal nonumber signcolumn=no')
-
-  -- Unset vim environment variables to be able to call `vim` without errors
-  -- Use custom `--git-dir` and `--work-tree` to be able to open inside
-  -- symlinked submodules
-  vim.fn.jobstart('VIMRUNTIME= VIM= lazygit --git-dir=$(git rev-parse --git-dir) --work-tree=$(realpath .)', {
-    term = true,
-    on_exit = function()
-      vim.cmd('silent! checktime')
-      vim.cmd('silent! bw')
-    end,
-  })
-  vim.cmd('startinsert')
-end
-
 -- Toggle quickfix window
 function M.toggle_quickfix()
   local is_open = vim.fn.getqflist({ winid = 0 }).winid ~= 0
